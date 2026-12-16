@@ -1,0 +1,39 @@
+doctype html
+html(lang="bs")
+  head
+    meta(charset="utf-8")
+    title Nacrt prijedloga aktivnosti
+    style.
+      body { font-family: Arial, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+      label { display: block; margin-top: 14px; font-weight: bold; }
+      input, textarea, select { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; font: inherit; }
+      .dugmad { margin-top: 18px; }
+      button { padding: 8px 14px; margin-right: 8px; cursor: pointer; }
+      #poruka { margin-top: 16px; min-height: 1.2em; }
+      .uspjeh { color: #1a7f37; }
+      .greska { color: #c62828; }
+      .info { color: #555; }
+  body
+    h1 Nacrt prijedloga aktivnosti
+    p.info Nacrt se čuva samo u vašoj sesiji i nije konačno predat.
+
+    form#formaNacrt(action="#")
+      label(for="naslov") Naslov
+      input#naslov(type="text", name="naslov", maxlength=maxNaslov)
+
+      label(for="opis") Kratki opis
+      textarea#opis(name="opis", rows="4", maxlength=maxOpis)
+
+      label(for="kategorija") Kategorija
+      select#kategorija(name="kategorija")
+        option(value="") -- Odaberite kategoriju --
+        each k in kategorije
+          option(value=k.vrijednost)= k.naziv
+
+      .dugmad
+        button#sacuvaj(type="button") Sačuvaj
+        button#obrisi(type="button") Obriši nacrt
+
+    p#poruka
+
+    script(src="/nacrt.js")
