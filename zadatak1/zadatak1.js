@@ -3,10 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const app = express();
 
-// imenik.txt se nalazi u istom folderu kao i ova skripta
 const IMENIK = path.join(__dirname, 'imenik.txt');
 
-// Omogucava citanje podataka poslanih iz HTML forme
 app.use(express.urlencoded({ extended: true }));
 
 // GET /unos - vraca formu za unos (forma.html)
@@ -15,7 +13,7 @@ app.get('/unos', function (req, res) {
     res.sendFile(path.join(__dirname, 'forma.html'));
 });
 
-// Zamjenjuje specijalne HTML znakove da unos ne bi "pokvario" tabelu
+// Zamjenjuje specijalne HTML znakove da unos ne bi pokvarilo
 function escapeHtml(tekst) {
     return String(tekst)
         .replace(/&/g, '&amp;')
@@ -25,7 +23,7 @@ function escapeHtml(tekst) {
         .replace(/'/g, '&#39;');
 }
 
-// Pravi HTML tabelu od sadrzaja imenika
+// Pravljenje HTML tabele od sadrzaja imenika
 function napraviTabelu(sadrzaj) {
     let linije = sadrzaj.split(/\r?\n/).filter(function (linija) {
         return linija.trim() !== '';
@@ -59,7 +57,6 @@ function napraviTabelu(sadrzaj) {
     return html;
 }
 
-// POST / - dodaje novi red u imenik i vraca tabelu sa svim zapisima
 app.post('/', function (req, res) {
     let tijelo = req.body;
     let novaLinija = tijelo.ime + ',' +

@@ -4,21 +4,13 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Unaprijed određeni prag trajanja (u minutama).
-// Aktivnost kraća od praga je "kratka", a aktivnost koja traje prag ili duže je "duga".
 const PRAG_TRAJANJA = 60;
 
-// Parseri tijela zahtjeva: JSON i application/x-www-form-urlencoded (HTML forma)
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-
-// Statička HTML forma za testiranje (GET /)
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Pretvara primljeno trajanje u broj.
-// JSON može poslati broj (45) ili string ("45"), a forma uvijek šalje string ("45"),
-// pa se oba slučaja svode na istu numeričku vrijednost.
-// Sve ostalo (niz, objekat, true/false, null) se smatra neispravnim.
+
 function pretvoriTrajanje(vrijednost) {
   if (typeof vrijednost === 'number') {
     return vrijednost;
@@ -35,7 +27,6 @@ function klasifikuj(trajanje) {
 }
 
 app.post('/procjena', (req, res) => {
-  // Dozvoljena su samo dva formata podataka
   if (!req.is(['application/json', 'application/x-www-form-urlencoded'])) {
     return res.status(415).json({
       greska: 'Podaci moraju biti poslani kao JSON ili application/x-www-form-urlencoded.'
@@ -44,14 +35,12 @@ app.post('/procjena', (req, res) => {
 
   const { naziv, trajanje } = req.body;
 
-  // Provjera naziva
   if (typeof naziv !== 'string' || naziv.trim() === '') {
     return res.status(400).json({
       greska: 'Naziv aktivnosti je obavezan i mora biti neprazan tekst.'
     });
   }
 
-  // Provjera da li je trajanje uopšte poslano
   if (trajanje === undefined || trajanje === null ||
       (typeof trajanje === 'string' && trajanje.trim() === '')) {
     return res.status(400).json({
@@ -59,7 +48,6 @@ app.post('/procjena', (req, res) => {
     });
   }
 
-  // Pretvaranje u broj i provjera da je vrijednost pozitivna i konačna
   const trajanjeBroj = pretvoriTrajanje(trajanje);
   if (!Number.isFinite(trajanjeBroj) || trajanjeBroj <= 0) {
     return res.status(400).json({
@@ -73,7 +61,6 @@ app.post('/procjena', (req, res) => {
   });
 });
 
-// Obrada grešaka parsera (npr. neispravan JSON u tijelu zahtjeva)
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ greska: 'Tijelo zahtjeva nije ispravan JSON.' });
